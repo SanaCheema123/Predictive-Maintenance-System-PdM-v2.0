@@ -1,6 +1,8 @@
 # ⚙️ Predictive Maintenance System v2.0
 
 A production-grade predictive maintenance platform with a real-time HTML/CSS/JS dashboard and FastAPI backend.
+<img width="1355" height="619" alt="Dashboard" src="https://github.com/user-attachments/assets/edd7056f-df46-481b-8ccd-fc32434053a6" />
+
 
 ## 🗂 Project Structure
 
