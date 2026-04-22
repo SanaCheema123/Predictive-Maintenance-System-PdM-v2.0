@@ -1,0 +1,41 @@
+app:
+  name: "Predictive Maintenance System"
+  version: "0.1.0"
+  debug: false
+  log_level: "INFO"
+
+database:
+  influxdb:
+    url: "${INFLUX_URL}"
+    token: "${INFLUX_TOKEN}"
+    org: "${INFLUX_ORG}"
+    bucket: "sensor_data"
+  postgres:
+    url: "${POSTGRES_URL}"
+
+ingestion:
+  mqtt:
+    broker: "${MQTT_BROKER}"
+    port: 1883
+    topics:
+      - "machines/+/vibration"
+      - "machines/+/temperature"
+      - "machines/+/current"
+  sampling_rate_hz: 1000
+
+models:
+  anomaly:
+    threshold: 0.85
+    window_size: 512
+  classifier:
+    num_classes: 6
+    confidence_threshold: 0.7
+  rul:
+    max_rul_days: 90
+    prediction_interval: 0.95
+
+alerts:
+  levels:
+    warning: 0.6
+    critical: 0.85
+  cooldown_minutes: 30

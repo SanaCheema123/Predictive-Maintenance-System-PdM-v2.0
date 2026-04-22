@@ -1,0 +1,20 @@
+rules:
+  - name: "high_vibration_anomaly"
+    condition: "anomaly_score > 0.85"
+    level: "critical"
+    notify: ["slack", "email", "sms"]
+
+  - name: "bearing_fault_detected"
+    condition: "fault_class == 'bearing' and confidence > 0.7"
+    level: "warning"
+    notify: ["slack", "email"]
+
+  - name: "low_rul_critical"
+    condition: "rul_days < 7"
+    level: "critical"
+    notify: ["slack", "email", "sms"]
+
+  - name: "low_rul_warning"
+    condition: "rul_days < 14"
+    level: "warning"
+    notify: ["slack"]

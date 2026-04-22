@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PdM · Predictive Maintenance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/css/main.css" />
+</head>
+<body>
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="10" stroke="var(--accent)" stroke-width="2"/><circle cx="14" cy="14" r="4" fill="var(--accent)"/><line x1="14" y1="0" x2="14" y2="6" stroke="var(--accent)" stroke-width="2"/><line x1="14" y1="22" x2="14" y2="28" stroke="var(--accent)" stroke-width="2"/><line x1="0" y1="14" x2="6" y2="14" stroke="var(--accent)" stroke-width="2"/><line x1="22" y1="14" x2="28" y2="14" stroke="var(--accent)" stroke-width="2"/></svg>
+      </div>
+      <span class="brand-name">PdM<span class="brand-dot">.</span>SYS</span>
+    </div>
+    <ul class="nav-links">
+      <li class="nav-item active" data-page="overview">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>Fleet Overview</span>
+      </li>
+      <li class="nav-item" data-page="machines">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>
+        <span>Machine Detail</span>
+      </li>
+      <li class="nav-item" data-page="alerts">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Alerts</span>
+        <span class="badge" id="alertBadge">3</span>
+      </li>
+      <li class="nav-item" data-page="reports">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        <span>Reports</span>
+      </li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="system-status">
+        <span class="status-dot pulse"></span>
+        <span>API Connected</span>
+      </div>
+      <div class="system-time" id="sysTime">--:--:--</div>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main-content">
+    <!-- OVERVIEW PAGE -->
+    <section class="page active" id="page-overview">
+      <header class="page-header">
+        <div>
+          <p class="page-label">Fleet Status</p>
+          <h1 class="page-title">Overview</h1>
+        </div>
+        <div class="header-actions">
+          <select class="control-select" id="timeRange">
+            <option value="1h">Last 1 Hour</option>
+            <option value="6h">Last 6 Hours</option>
+            <option value="24h" selected>Last 24 Hours</option>
+            <option value="7d">Last 7 Days</option>
+          </select>
+          <button class="btn-primary" id="refreshBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card" data-trend="up">
+          <div class="kpi-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="kpiMachines">24</div>
+            <div class="kpi-label">Machines Online</div>
+          </div>
+          <div class="kpi-trend green">▲ 100%</div>
+        </div>
+        <div class="kpi-card" data-trend="down">
+          <div class="kpi-icon red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="kpiAlerts">3</div>
+            <div class="kpi-label">Active Alerts</div>
+          </div>
+          <div class="kpi-trend red">▲ +2 today</div>
+        </div>
+        <div class="kpi-card" data-trend="neutral">
+          <div class="kpi-icon yellow"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="kpiRUL">38.4d</div>
+            <div class="kpi-label">Avg Remaining Life</div>
+          </div>
+          <div class="kpi-trend yellow">— stable</div>
+        </div>
+        <div class="kpi-card" data-trend="up">
+          <div class="kpi-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="kpiUptime">97.2%</div>
+            <div class="kpi-label">Fleet Uptime (30d)</div>
+          </div>
+          <div class="kpi-trend green">▲ +0.4%</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="charts-row">
+        <div class="chart-card wide">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Anomaly Score — Fleet Average</h3>
+              <p class="chart-sub">Reconstruction error over time (LSTM Autoencoder)</p>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="dot green"></span>Normal</span>
+              <span class="legend-item"><span class="dot red"></span>Anomaly</span>
+            </div>
+          </div>
+          <canvas id="anomalyChart" height="80"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3 class="chart-title">Fault Distribution</h3>
+          </div>
+          <canvas id="faultChart" height="140"></canvas>
+        </div>
+      </div>
+
+      <!-- Health Heatmap -->
+      <div class="card full-width">
+        <div class="card-header">
+          <h3 class="chart-title">Machine Health Heatmap</h3>
+          <p class="chart-sub">Click any cell to open machine detail</p>
+        </div>
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+        <div class="heatmap-legend">
+          <span class="legend-scale">
+            <span class="scale-block" style="background:#00e676"></span>
+            <span class="scale-block" style="background:#ffeb3b"></span>
+            <span class="scale-block" style="background:#ff9800"></span>
+            <span class="scale-block" style="background:#f44336"></span>
+          </span>
+          <span class="scale-labels">
+            <span>Healthy</span><span>Warning</span><span>Critical</span><span>Fault</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- MACHINE DETAIL PAGE -->
+    <section class="page" id="page-machines">
+      <header class="page-header">
+        <div>
+          <p class="page-label">Asset Inspection</p>
+          <h1 class="page-title">Machine Detail</h1>
+        </div>
+        <div class="header-actions">
+          <select class="control-select" id="machineSelect">
+            <option value="M-001">M-001 — Pump Unit A</option>
+            <option value="M-002">M-002 — Compressor B</option>
+            <option value="M-003">M-003 — Motor Drive C</option>
+            <option value="M-004">M-004 — Conveyor D</option>
+          </select>
+          <button class="btn-primary" id="predictBtn">Run Prediction</button>
+        </div>
+      </header>
+
+      <!-- Machine KPIs -->
+      <div class="machine-meta-row" id="machineMeta">
+        <div class="meta-item"><span class="meta-label">Status</span><span class="meta-val status-chip green" id="machineStatus">NORMAL</span></div>
+        <div class="meta-item"><span class="meta-label">RUL Estimate</span><span class="meta-val" id="machineRUL">42 days</span></div>
+        <div class="meta-item"><span class="meta-label">Fault Class</span><span class="meta-val" id="machineFault">Normal</span></div>
+        <div class="meta-item"><span class="meta-label">Confidence</span><span class="meta-val" id="machineConf">94%</span></div>
+        <div class="meta-item"><span class="meta-label">Last Seen</span><span class="meta-val" id="machineLastSeen">Just now</span></div>
+      </div>
+
+      <!-- Sensor charts -->
+      <div class="charts-row">
+        <div class="chart-card wide">
+          <div class="chart-header">
+            <h3 class="chart-title">Vibration (RMS) — <span id="machineIdLabel">M-001</span></h3>
+            <p class="chart-sub">Real-time sensor window</p>
+          </div>
+          <canvas id="vibrationChart" height="90"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3 class="chart-title">Fault Probabilities</h3>
+          </div>
+          <canvas id="probChart" height="160"></canvas>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3 class="chart-title">Temperature Trend</h3>
+          </div>
+          <canvas id="tempChart" height="100"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <h3 class="chart-title">RUL Forecast</h3>
+            <p class="chart-sub">With 90% confidence interval</p>
+          </div>
+          <canvas id="rulChart" height="100"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALERTS PAGE -->
+    <section class="page" id="page-alerts">
+      <header class="page-header">
+        <div>
+          <p class="page-label">Active Notifications</p>
+          <h1 class="page-title">Alert Center</h1>
+        </div>
+        <div class="header-actions">
+          <button class="btn-ghost" id="ackAllBtn">Acknowledge All</button>
+          <button class="btn-primary">New Rule</button>
+        </div>
+      </header>
+      <div class="alerts-list" id="alertsList"></div>
+    </section>
+
+    <!-- REPORTS PAGE -->
+    <section class="page" id="page-reports">
+      <header class="page-header">
+        <div>
+          <p class="page-label">Analytics Export</p>
+          <h1 class="page-title">Reports</h1>
+        </div>
+        <div class="header-actions">
+          <button class="btn-primary" id="exportBtn">Export CSV</button>
+        </div>
+      </header>
+
+      <div class="reports-grid">
+        <div class="report-stat-card">
+          <h4>Total Predictions (30d)</h4>
+          <div class="report-big-num">14,392</div>
+          <p class="report-sub">Anomaly + Fault + RUL</p>
+        </div>
+        <div class="report-stat-card">
+          <h4>Faults Detected Early</h4>
+          <div class="report-big-num">11</div>
+          <p class="report-sub">Avg 9 days before failure</p>
+        </div>
+        <div class="report-stat-card">
+          <h4>Cost Avoidance Est.</h4>
+          <div class="report-big-num">$84K</div>
+          <p class="report-sub">Unplanned downtime prevented</p>
+        </div>
+        <div class="report-stat-card">
+          <h4>Model Drift Events</h4>
+          <div class="report-big-num">2</div>
+          <p class="report-sub">Triggered auto-retrain</p>
+        </div>
+      </div>
+
+      <div class="card full-width" style="margin-top:2rem">
+        <div class="card-header"><h3 class="chart-title">Prediction Accuracy Over Time</h3></div>
+        <canvas id="accuracyChart" height="60"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

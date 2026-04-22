@@ -1,0 +1,26 @@
+anomaly_detector:
+  architecture: "lstm_autoencoder"
+  hidden_size: 128
+  num_layers: 2
+  sequence_length: 100
+  learning_rate: 0.001
+  epochs: 50
+  batch_size: 64
+
+fault_classifier:
+  architecture: "cnn"
+  num_classes: 6
+  classes: ["normal","bearing","gearbox","rotor","stator","imbalance"]
+  learning_rate: 0.0005
+  epochs: 100
+  batch_size: 32
+
+rul_predictor:
+  architecture: "transformer"
+  d_model: 128
+  nhead: 8
+  num_encoder_layers: 4
+  sequence_length: 200
+  learning_rate: 0.001
+  epochs: 80
+  batch_size: 32
